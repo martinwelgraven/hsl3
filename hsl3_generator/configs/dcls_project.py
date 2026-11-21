@@ -65,11 +65,15 @@ class ConfigProject:
                 tmp_config = None
                 if os.path.exists(os.path.join(self.source_path, self.json_file)):
                     tmp_config = json.load(open(os.path.join(self.source_path, self.json_file)))
-                    self.yaml_file = ''
-                elif os.path.exists(os.path.join(self.source_path, self.yaml_file)):
+                else:
                     self.json_file = ''
-                    tmp_config = yaml.safe_load(open(os.path.join(self.source_path, self.yaml_file)))
-                
+
+                if os.path.exists(os.path.join(self.source_path, self.yaml_file)):
+                    if tmp_config is None:
+                        tmp_config = yaml.safe_load(open(os.path.join(self.source_path, self.yaml_file)))
+                else:
+                    self.yaml_file = ''
+
                 if tmp_config:
                     mod = tmp_config.get('module', '')
                     self.id = mod.get('id', '')

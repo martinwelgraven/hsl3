@@ -1,5 +1,4 @@
 import os
-import re
 from datetime import date
 from typing import Optional
 from enum import Enum
@@ -14,6 +13,11 @@ from hsl3.hsl3_generator.configs.dcls_store import ConfigStore
 from hsl3.hsl3_generator.configs.dcls_timer import ConfigTimer
 from hsl3.hsl3_generator.configs.dcls_script import ConfigScript
 from hsl3.hsl3_generator.configs.dcls_translation import ConfigTranslation, ConfigTranslationInput, ConfigTranslationOutput
+
+
+class FoldedScalar(str):
+    """Marker class for strings that should be rendered as folded scalars (|-) in YAML."""
+    pass
 
 
 def _replace_text_line_breaks(value: str) -> str:
@@ -207,13 +211,38 @@ class YAMLfileParser:
         node_config.note = _replace_text_line_breaks(note)
 
         node_dict = {'module': _to_yaml_value(node_config)}
+        
+        # Mark multi-line text fields for folded scalar representation (|-)
+        # Check for <br> tags since _replace_text_line_breaks converts \n to <br>
+        module = node_dict['module']
+        for field in ['description', 'note', 'warning']:
+            if isinstance(module, dict):
+                if isinstance(module.get(field), str):
+                    # Convert <br> back to newlines for the folded scalar
+                    text_with_newlines = module[field].replace('<br>', '\n')
+                    module[field] = FoldedScalar(text_with_newlines)
+        
+        # Create a custom SafeDumper with FoldedScalar representer
+        class CustomSafeDumper(yaml.SafeDumper):
+            pass
+        
+        def represent_folded_scalar(dumper, data):
+            # Use '|' for literal block scalar (preserves newlines and trailing newlines)
+            # YAML will automatically use '|-' when there's no trailing newline
+            return dumper.represent_scalar('tag:yaml.org,2002:str', data, style='|')
+        
+        CustomSafeDumper.add_representer(FoldedScalar, represent_folded_scalar)
+        
         with open(os.path.join(project_config.source_path, project_config.yaml_file), 'w', encoding='utf-8') as f:
-            yaml.safe_dump(
+            yaml.dump(
                 node_dict,
                 f,
+                Dumper=CustomSafeDumper,
+                default_style=None,  # Use plain scalars when possible (no quotes)
                 sort_keys=False,
                 allow_unicode=True,
                 default_flow_style=False,
+                width=float('inf'),  # Disable line wrapping - keep lines as long as needed
             )
 
     def open_yaml(self, project_config: ConfigProject) -> dict:
@@ -224,10 +253,9 @@ class YAMLfileParser:
         expected: dict = yaml.safe_load(content)
         if not isinstance(expected, dict):
             raise ValueError("Invalid YAML format: expected a mapping at the root.")
-        elif 'module' not in expected.keys():
-            raise ValueError("Invalid YAML format: expected at least one key.")
-        else:
-            return expected
+        if 'module' not in expected:
+            raise ValueError("Invalid YAML format: 'module' key is required.")
+        return expected
 
 
     def update_version(self, project_config: ConfigProject, version: str, version_date: str, note: Optional[str]):

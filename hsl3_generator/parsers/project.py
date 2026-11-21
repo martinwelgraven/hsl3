@@ -19,8 +19,14 @@ from .json import JSONfileParser
 from .python import PythonfileParser
 from hsl3.hsl3_generator.configs.dcls_project import ConfigProject
 
-def prRed(s): print("\033[91m{}\033[00m".format(s))
-def prGreen(s): print("\033[92m{}\033[00m".format(s))
+def prRed(s): 
+    print("\033[91m{}\033[00m".format(s))
+
+def prGreen(s): 
+    print("\033[92m{}\033[00m".format(s))
+
+def prYellow(s): 
+    print("\033[93m{}\033[00m".format(s))
 
 class ProjectParser:
     
@@ -46,15 +52,19 @@ class ProjectParser:
                 
         self.project_config.yaml_file = self.project_config.json_file.replace('.json', '.yaml')
        
-        if os.path.exists(os.path.join(self.project_config.source_path, self.project_config.yaml_file)) or not os.path.exists(self.project_config.json_file):
-            sys.exit(prRed("If you want to convert to YAML, the JSON file must be present and the YAML needs to be absent."))
+        if os.path.exists(os.path.join(self.project_config.source_path, self.project_config.yaml_file)) or \
+            not os.path.exists(os.path.join(self.project_config.source_path, self.project_config.json_file)):
+            prRed("If you want to convert to YAML, the JSON file must be present and the YAML needs to be absent.")
+            sys.exit(1)
               
         YAMLfileParser().write_yaml(self.project_config, self.node_config)
 
     def _tojson(self):
         self._load_config()
-        if not self.project_config.yaml_file:
-            sys.exit(prRed("If you want to convert to JSON, the YAML file must be present and the JSON needs to be absent."))
+        if not os.path.exists(os.path.join(self.project_config.source_path, self.project_config.yaml_file)) or \
+            os.path.exists(os.path.join(self.project_config.source_path, self.project_config.json_file)):
+            prRed("If you want to convert to JSON, the YAML file must be present and the JSON needs to be absent.")
+            sys.exit(1)
         self.project_config.json_file = self.project_config.yaml_file.replace('.yaml', '.json')
         JSONfileParser().write_json(self.project_config, self.node_config)
 
@@ -191,6 +201,7 @@ class ProjectParser:
 
         self.node_config.version = '.'.join(new_version)
         self.node_config.version_date = datetime.now().strftime("%Y-%m-%d")
+        note_version_date = datetime.now().strftime("%d-%m-%Y")
 
         user_input = input(f"Do you want to provide release notes for version {'.'.join(new_version)}? (Y/N):")
         while user_input.lower() not in ['y', 'n']:
@@ -198,12 +209,13 @@ class ProjectParser:
         note = None
         if user_input.lower() == 'y':
             note_add = input("Enter a short release note: ")
+            note_add = (' | '.join([self.node_config.version, note_version_date, note_add])).replace('\\n', '\n')
             if self.project_config.yaml_file and not self.project_config.json_file:
                 previous_note = YAMLfileParser().read_note(self.project_config)
-                note = (previous_note + '\n' + self.node_config.version + ' ' + note_add).replace('\\n', '\n')
+                note = previous_note + '\n' + note_add
                 self.node_config.note = note.replace('\r\n', '\n').replace('\r', '\n').replace('\n', '<br>')
             else:
-                note = self.node_config.note + '\n' + self.node_config.version + ' ' + note_add
+                note = self.node_config.note + '\n' + note_add
                 self.node_config.note = note.replace('\r\n', '\n').replace('\r', '\n').replace('\n', '<br>')
 
         if self.project_config.json_file:
@@ -254,19 +266,35 @@ class ProjectParser:
 
 
     def _load_config(self):
-        if self.project_config.json_file:
+
+        json_file = None
+        yaml_file = None
+
+        if self.project_config.source_path and self.project_config.json_file \
+            and os.path.exists(os.path.join(self.project_config.source_path, self.project_config.json_file)):
             json_file = os.path.join(self.project_config.source_path, self.project_config.json_file)
+        if self.project_config.source_path and self.project_config.yaml_file \
+            and os.path.exists(os.path.join(self.project_config.source_path, self.project_config.yaml_file)):
+            yaml_file = os.path.join(self.project_config.source_path, self.project_config.yaml_file)
+            
+        if not json_file and not yaml_file:
+            sys.exit(prRed("No configuration file found. Please provide a JSON or YAML configuration file."))
+
+        if json_file and yaml_file:
+            prYellow("Both JSON and YAML configuration files exist. Using JSON by default.")
+            prYellow("To use YAML, please remove the JSON configuration file.")
+            prYellow("Removing one file is recommended for consistency purposes.")
+
+            
+        if json_file:
             with open(json_file, 'r', encoding='utf-8') as qf:
                 content = qf.read()
                 self.node_config = JSONfileParser().parse_json(content)
         
-        elif self.project_config.yaml_file:
-            yaml_file = os.path.join(self.project_config.source_path, self.project_config.yaml_file)
+        elif yaml_file:
             with open(yaml_file, 'r', encoding='utf-8') as yf:
                 content = yf.read()
                 self.node_config = YAMLfileParser().parse_yaml(content)
-        else:
-            sys.exit(prRed("No configuration file found. Please provide a JSON or YAML configuration file."))
         
         self.project_config.title = self.node_config.title
         self.project_config.category = self.node_config.category
