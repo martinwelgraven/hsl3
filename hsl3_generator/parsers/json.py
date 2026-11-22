@@ -146,13 +146,12 @@ class JSONfileParser:
         module = _to_json_value(module)
         return {'module': module}
 
-    def write_json(self, project_config: ConfigProject, node_config: ConfigModule):
-        with open(os.path.join(project_config.source_path, project_config.json_file), 'w', encoding='utf-8') as f:
+    def write_json(self, file_name: str, node_config: ConfigModule):
+        with open(file_name, 'w', encoding='utf-8') as f:
             json.dump(self.unparse_json(node_config), f, default=str, indent=4, ensure_ascii=False)
 
-    def open_json(self, project_config: ConfigProject) -> dict:
-        path = os.path.join(project_config.source_path, project_config.json_file)
-        with open(path, 'r', encoding='utf-8', newline='') as f:
+    def open_json(self, file_name: str) -> dict:
+        with open(file_name, 'r', encoding='utf-8', newline='') as f:
             content = f.read()
 
         expected: dict = json.loads(content)
@@ -163,12 +162,12 @@ class JSONfileParser:
         else:
             return expected
 
-    def update_version(self, project_config: ConfigProject, version: str, version_date: str, note: Optional[str]):
+    def update_version(self, file_name: str, version: str, version_date: str, note: Optional[str]):
             
-        node_config = self.open_json(project_config)
+        node_config = self.open_json(file_name)
         node_config['module']['version'] = version
         node_config['module']['version_date'] = date.fromisoformat(version_date)
         if note is not None:
             node_config['module']['note'] = note
 
-        self.write_json(project_config, ConfigModule(**node_config['module']))
+        self.write_json(file_name, ConfigModule(**node_config['module']))

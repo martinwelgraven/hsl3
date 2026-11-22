@@ -4,7 +4,7 @@ from typing import Optional
 @dataclass
 class ConfigScript:
     index: int = field(init=False)
-    filename: Optional[str] = ''
+    filename: str
     folder: Optional[str] = ''
     _next_id: int = field(default=1, init=False, repr=False)
     

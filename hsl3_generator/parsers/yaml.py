@@ -200,7 +200,7 @@ class YAMLfileParser:
         return ConfigModule(**module)
 
     
-    def write_yaml(self, project_config: ConfigProject, node_config: ConfigModule):
+    def write_yaml(self, file_name: str, node_config: ConfigModule):
         description = node_config.description
         node_config.description = _replace_text_line_breaks(description)
 
@@ -233,7 +233,7 @@ class YAMLfileParser:
         
         CustomSafeDumper.add_representer(FoldedScalar, represent_folded_scalar)
         
-        with open(os.path.join(project_config.source_path, project_config.yaml_file), 'w', encoding='utf-8') as f:
+        with open(file_name, 'w', encoding='utf-8') as f:
             yaml.dump(
                 node_dict,
                 f,
@@ -245,9 +245,8 @@ class YAMLfileParser:
                 width=float('inf'),  # Disable line wrapping - keep lines as long as needed
             )
 
-    def open_yaml(self, project_config: ConfigProject) -> dict:
-        path = os.path.join(project_config.source_path, project_config.yaml_file)
-        with open(path, 'r', encoding='utf-8', newline='') as f:
+    def open_yaml(self, file_name: str) -> dict:
+        with open(file_name, 'r', encoding='utf-8', newline='') as f:
             content = f.read()
 
         expected: dict = yaml.safe_load(content)
@@ -258,12 +257,12 @@ class YAMLfileParser:
         return expected
 
 
-    def update_version(self, project_config: ConfigProject, version: str, version_date: str, note: Optional[str]):
+    def update_version(self, file_name: str, version: str, version_date: str, note: Optional[str]):
         
-        node_config = self.open_yaml(project_config)
+        node_config = self.open_yaml(file_name)
         node_config['module']['version'] = version
         node_config['module']['version_date'] = date.fromisoformat(version_date)
         if note is not None:
             node_config['module']['note'] = note
 
-        self.write_yaml(project_config, ConfigModule(**node_config['module']))
+        self.write_yaml(file_name, ConfigModule(**node_config['module']))
