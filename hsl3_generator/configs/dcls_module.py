@@ -1,7 +1,11 @@
 from dataclasses import dataclass, field
+import json
 from typing import List, Optional
-from datetime import datetime
-from hsl3.hsl3_generator.configs.dcls_project import ConfigProject
+from datetime import datetime, date
+
+import yaml
+
+from hsl3.hsl3_generator.configs.dcls_project import ConfigProject, Type
 from hsl3.hsl3_generator.configs.dcls_output import ConfigOutput, OutputType
 from hsl3.hsl3_generator.configs.dcls_input import ConfigInput, InputType
 from hsl3.hsl3_generator.configs.dcls_store import ConfigStore, StoreType
@@ -70,7 +74,6 @@ def get_base_node_config(config_project: ConfigProject) -> 'ConfigModule':
     )
     node_config.translations.append(translation)
 
-
     return node_config
 
 
@@ -97,4 +100,3 @@ class ConfigModule:
     translations: List[ConfigTranslation] = field(default_factory=list)
     
     hsl_filename: Optional[str] = ''
-    

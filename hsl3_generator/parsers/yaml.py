@@ -84,7 +84,7 @@ class YAMLfileParser:
     """Class for parsing the YAML configuration file for a logic module."""
 
     def read_note(self, config: ConfigProject) -> str:
-        path = os.path.join(config.source_path, config.yaml_file)
+        path = config.config_file_path
         with open(path, 'r', encoding='utf-8') as f:
             root = yaml.safe_load(f)
         if not isinstance(root, dict) or not isinstance(root.get('module'), dict):
@@ -94,112 +94,7 @@ class YAMLfileParser:
             raise ValueError("Invalid YAML format: 'module.note' must be a string.")
         return note
 
-    def parse_yaml(self, file_content):
-        root = yaml.safe_load(file_content)
-        if not isinstance(root, dict):
-            raise TypeError("Invalid YAML format: expected a mapping at the root.")
 
-        module = root.get('module')
-        if not isinstance(module, dict):
-            raise TypeError("Invalid YAML format: 'module' must be a mapping.")
-
-        if isinstance(module.get('version_date'), date):
-            module['version_date'] = module['version_date'].isoformat()
-
-        required_lists = ('inputs', 'outputs', 'scripts')
-        if any(not isinstance(module.get(key), list) for key in required_lists):
-            raise TypeError("Invalid YAML format: 'module' must contain input, output, and script lists.")
-
-        inputs = []
-        outputs = []
-        stores = []
-        timers = []
-        scripts = []
-
-        translations = []
-
-        for elem in module['inputs']:
-            list_item = ConfigInput(
-                label=elem['label'],
-                type=elem['type'],
-                init_value=elem['init_value'],
-                identifier=elem.get('identifier', ''),
-                description=elem.get('description', '')
-            )
-            inputs.append(list_item)
-
-        for elem in module['outputs']:
-            list_item = ConfigOutput(
-                label=elem['label'],
-                type=elem['type'],
-                init_value=elem['init_value'],
-                identifier=elem.get('identifier', ''),
-                description=elem.get('description', '')
-            )
-            outputs.append(list_item)
-
-        if 'stores' in module:
-            for elem in module['stores']:
-                list_item = ConfigStore(
-                    type=elem['type'],
-                    init_value=elem['init_value'],
-                    identifier=elem.get('identifier', ''),
-                    description=elem.get('description', '')
-                )
-                stores.append(list_item)
-
-        if 'timers' in module:
-            for elem in module['timers']:
-                list_item = ConfigTimer(
-                    identifier=elem.get('identifier', ''),
-                    description=elem.get('description', '') 
-                )
-                timers.append(list_item)
-
-        for elem in module['scripts']:
-            list_item = ConfigScript(
-                filename=elem.get('filename', ''),
-                folder=elem.get('folder', '')
-            )
-            scripts.append(list_item)
-
-        if 'translations' in module:
-            for elem in module['translations']:
-                translation_inputs = []
-                for ti in elem['translation_inputs']:
-                    translation_input = ConfigTranslationInput(
-                        label=ti['label']
-                    )
-                    translation_inputs.append(translation_input)
-
-
-                translation_outputs = []
-                for to in elem['translation_outputs']:
-                    translation_output = ConfigTranslationOutput(
-                        label=to['label']
-                    )
-                    translation_outputs.append(translation_output)
-
-                translation = ConfigTranslation(
-                    category=elem.get('category', ''),
-                    language=elem.get('language', ''),
-                    name=elem.get('name', ''),
-                    translation_inputs=translation_inputs,
-                    translation_outputs=translation_outputs
-                )
-
-                translations.append(translation)
-
-        module['inputs'] = inputs
-        module['outputs'] = outputs
-        module['stores'] = stores
-        module['timers'] = timers
-        module['scripts'] = scripts
-        module['translations'] = translations
-
-        return ConfigModule(**module)
-
-    
     def write_yaml(self, file_name: str, node_config: ConfigModule):
         description = node_config.description
         node_config.description = _replace_text_line_breaks(description)

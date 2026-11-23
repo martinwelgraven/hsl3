@@ -6,13 +6,7 @@ from typing import Optional
 from enum import Enum
 
 from hsl3.hsl3_generator.configs.dcls_module import ConfigModule
-from hsl3.hsl3_generator.configs.dcls_output import ConfigOutput
-from hsl3.hsl3_generator.configs.dcls_input import ConfigInput
 from hsl3.hsl3_generator.configs.dcls_project import ConfigProject
-from hsl3.hsl3_generator.configs.dcls_store import ConfigStore
-from hsl3.hsl3_generator.configs.dcls_timer import ConfigTimer
-from hsl3.hsl3_generator.configs.dcls_script import ConfigScript
-from hsl3.hsl3_generator.configs.dcls_translation import ConfigTranslation, ConfigTranslationOutput, ConfigTranslationInput
 
 
 def _to_json_value(value):
@@ -36,98 +30,17 @@ def _to_json_value(value):
 class JSONfileParser:
     """ Class for parsing the JSON configuration file for a logic module. """
 
+    def read_note(self, config: ConfigProject) -> str:
+        path = os.path.join(config.source_path, config._json_file)
+        with open(path, 'r', encoding='utf-8') as f:
+            root = json.loads(f.read())
+        if not isinstance(root, dict) or not isinstance(root.get('module'), dict):
+            raise ValueError("Invalid JSON format: 'module' must be a mapping.")
+        note = root['module'].get('note', '')
+        if not isinstance(note, str):
+            raise ValueError("Invalid JSON format: 'module.note' must be a string.")
+        return note
     
-    def parse_json(self, file_content):
-        root = json.loads(file_content)
-        inputs = []
-        outputs = []
-        stores = []
-        timers = []
-        scripts = []
-        
-        translations = []
-        
-        for elem in root['module']['inputs']:
-            list_item = ConfigInput(
-                label=elem['label'],
-                type=elem['type'],
-                init_value=elem['init_value'],
-                identifier=elem.get('identifier', ''),
-                description=elem.get('description', '')
-            )
-            inputs.append(list_item)
-        
-        for elem in root['module']['outputs']:
-            list_item = ConfigOutput(
-                label=elem['label'],
-                type=elem['type'],
-                init_value=elem['init_value'],
-                identifier=elem.get('identifier', ''),
-                description=elem.get('description', '')
-            )
-            outputs.append(list_item)
-        
-        if 'stores' in root['module']:
-            for elem in root['module']['stores']:
-                list_item = ConfigStore(
-                    type=elem['type'],
-                    init_value=elem['init_value'],
-                    identifier=elem.get('identifier', ''),
-                    description=elem.get('description', '')
-                )
-                stores.append(list_item)
-        
-        if 'timers' in root['module']:
-            for elem in root['module']['timers']:
-                list_item = ConfigTimer(
-                    identifier=elem.get('identifier', ''),
-                    description=elem.get('description', '') 
-                )
-                timers.append(list_item)
-        
-        for elem in root['module']['scripts']:
-            list_item = ConfigScript(
-                filename=elem.get('filename', ''),
-                folder=elem.get('folder', '')
-            )
-            scripts.append(list_item)
-        
-        if 'translations' in root['module']:
-            for elem in root['module']['translations']:
-                translation_inputs = []
-                for ti in elem['translation_inputs']:
-                    translation_input = ConfigTranslationInput(
-                        label=ti['label']
-                    )
-                    translation_inputs.append(translation_input)
-
-
-                translation_outputs = []
-                for to in elem['translation_outputs']:
-                    translation_output = ConfigTranslationOutput(
-                        label=to['label']
-                    )
-                    translation_outputs.append(translation_output)
-
-                translation = ConfigTranslation(
-                    category=elem.get('category', ''),
-                    language=elem.get('language', ''),
-                    name=elem.get('name', ''),
-                    translation_inputs=translation_inputs,
-                    translation_outputs=translation_outputs
-                )
-
-                translations.append(translation)
-        
-        root['module']['inputs'] = inputs
-        root['module']['outputs'] = outputs
-        root['module']['stores'] = stores
-        root['module']['timers'] = timers
-        root['module']['scripts'] = scripts
-        root['module']['translations'] = translations
-
-        return ConfigModule(**root['module'])
-
 
     def unparse_json(self, node_config: ConfigModule) -> dict:
         def without_private_elements(value):

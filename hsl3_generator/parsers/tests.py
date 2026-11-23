@@ -1,9 +1,8 @@
 import os
-from os import path
-from pathlib import Path
 import sys
 
 from hsl3.hsl3_generator.configs.dcls_module import ConfigModule
+from hsl3.hsl3_generator.configs.dcls_output import ConfigOutput
 from hsl3.hsl3_generator.configs.dcls_project import ConfigProject
 
 
@@ -24,12 +23,15 @@ class TestfileParser:
                 return
         
         file_content = self._test_setup()
+        file_content += self._test_module_create()
+        file_content += self._test_class()
 
         with open(os.path.join(test_folder, config_project.test_file), 'w', encoding='utf-8') as f:
             f.write(file_content)
 
     def _test_setup(self) -> str:
-        file_content = ""
+        file_content = "# Auto-generated Python file\n"
+        file_content += "\n"
         file_content += "import os\n"
         file_content += "import sys\n"
         file_content += "import threading\n"
@@ -37,6 +39,9 @@ class TestfileParser:
         file_content += "\n"
         file_content += "from pathlib import Path\n"
         file_content += "from dotenv import load_dotenv\n"
+        file_content += "from typing import Any, cast\n"
+        file_content += "\n"
+        file_content += "from hsl3.hsl3_generator.configs.dcls_project import ConfigProject\n"
         file_content += "\n"
         file_content += "ROOT_DIR = Path(__file__).resolve().parents[1]\n"
         file_content += f"SRC_DIR = ROOT_DIR / \"src\" / \"hsl3_{self.project_config.technical_name}\"\n"
@@ -51,67 +56,89 @@ class TestfileParser:
         file_content += "from hsl3.hsl3_wrapper import Hsl3WrapperModule\n"
         file_content += f"from hsl3_{self.project_config.technical_name}.{self.project_config.python_file.replace('.py', '')} import LogicModule\n"
         file_content += "\n"
-        file_content += f"MODULE = \"hsl3_{self.project_config.technical_name}.{self.project_config.python_file}\"\n"
+        file_content += f"MODULE = \"hsl3_{self.project_config.technical_name}.{self.project_config.python_file.replace('.py', '')}\"\n"
         file_content += "\n"
+        file_content += f"TYPE = \"{self.project_config.config_type}\"\n"
+        file_content += f"CONFIG = \"{self.project_config._config_file}\"\n"
 
         return file_content
 
    
-    def _test_filecontent(self) -> str:
+    def _test_module_create(self) -> str:
+        framework_name = self.project_config.id + "_" + self.project_config.technical_name
 
-        file_content = "# Auto-generated Python file\n"
+        file_content = "\n\n"
+        file_content += "def create_test_module():\n"
+        file_content += "\t\"\"\"Create an initialized framework and wrapper for the logic node.\"\"\"\n"
+        file_content += f"\tframework = Hsl3Framework(\"{framework_name}\")\n"
+        file_content += "\tlogic_module = LogicModule(framework)\n"
         file_content += "\n"
-        file_content += "import os\n"
-        file_content += "import sys\n"
-        file_content += "import threading\n"
-        file_content += "import unittest\n"
+        file_content += "\tproject = ConfigProject(str(ROOT_DIR))\n"
+        file_content += "\tproject.set_config()\n"
         file_content += "\n"
-        file_content += "from pathlib import Path\n"
-        file_content += "from dotenv import load_dotenv\n"
+        file_content += "\tif not project.config_exists:\n"
+        file_content += "\t\traise RuntimeError(\"Project configuration does not exist.\")\n"
         file_content += "\n"
-        file_content += "ROOT_DIR = Path(__file__).resolve().parents[1]"
+        file_content += "\tconfig_file = SRC_DIR / project.config_file_name\n"
         file_content += "\n"
-        file_content += "from hsl3.hsl3 import HSL3\n"
-        file_content += "from hsl3.hsl3_wrapper import Hsl3WrapperNode\n"
-        file_content += f"from {str(self.node_config.scripts[0].filename).replace('.py', '')} import LogicModule\n"
-        file_content += "\n"
-        file_content += f"json_file = \"{self.project_config.json_file}\"\n"
-        file_content += "\n"
-        file_content += "def main():\n"
-        file_content += "\n"
-        file_content += "\tif sys.platform == \"win32\":\n"
-        file_content += "\t\tos.system('cls')\n"
-        file_content += "\telse:\n"
-        file_content += "\t\tos.system('clear')\n"
-        file_content += "\n"
-        file_content += f"\tprint(\" === Starting test for {self.project_config.title} === \")\n"
-        file_content += "\tprint(\"\")\n"
-        file_content += "\n"
-        file_content += f"\thsl3 = HSL3(\"{ str(self.node_config.hsl_filename).replace('.hsl', '') }\")\n"
-        file_content += "\tlogic_module = LogicModule(hsl3)\n"
-        file_content += f"\twrapper_node = Hsl3WrapperNode(ROOT_DIR, json_file, logic_module)\n"
-        file_content += "\tif (wrapper_node.module is not None):\n"
-        file_content += "\t\thsl3.config = wrapper_node.module\n"
-        file_content += "\n"
-        file_content += self._set_inputs()
-        file_content += "\n"
-        file_content += "\tprint(\"\")\n"
-        file_content += "\n\tprint(\" === DEBUG LOG ===\")\n"
-        file_content += "\tprint(\"\")\n"
-        file_content += "\n"
-        file_content += "\tlogic_module.debug.print_log()\n"
-        file_content += "\n"
-        file_content += "\n"
-        file_content += "if __name__ == \"__main__\":\n"
-        file_content += "\tmain()\n"
-
+        file_content += "\twrapper = Hsl3WrapperModule(str(config_file), cast(Any, logic_module))\n"
+        file_content += "\tframework.config = wrapper.config\n"
+        file_content += "\treturn framework, wrapper\n"        
         return file_content
+
+    def _test_class(self) -> str:
+        filecontent = "\n\n"
+        filecontent += "class TestLgWebOsRemote(unittest.TestCase):\n"
+        filecontent += self.class_setup_class()
+        filecontent += self.class_teardown_class()
+        filecontent += self.class_setup()
+        filecontent += self.class_output()
+        return filecontent
+
+    def class_setup_class(self) -> str:
+        filecontent = "\n\n"
+        filecontent += "\t@classmethod\n"
+        filecontent += "\tdef setUpClass(cls):\n"
+        filecontent += "\t\t\"\"\"Start a local HTTP server shared by the test class.\"\"\"\n"
+        filecontent += "\n"
+        filecontent += "\t\tpass\n"
+        return filecontent
     
-    def _set_inputs(self) -> str:
-        file_content = ""
+    def class_teardown_class(self) -> str:
+        filecontent = "\n\n"
+        filecontent += "\t@classmethod\n"
+        filecontent += "\tdef tearDownClass(cls):\n"
+        filecontent += "\t\t\"\"\"Stop the shared HTTP server and release its resources.\"\"\"\n"
+        filecontent += "\n"
+        filecontent += "\t\tpass\n"
+        return filecontent
 
-        for input in self.node_config.inputs:
-            input_value = '\"' + str(input.init_value) + '\"' if input.type.upper() == 'STRING' else input.init_value
-            file_content += f"\twrapper_node.set(\"{input.identifier}\", {input_value})\n"
+    def class_setup(self) -> str:
+        filecontent = "\n\n"
+        filecontent += "\tdef setUp(self):\n"
+        filecontent += "\t\t\"\"\"Create a fresh health check module and inputs for each test.\"\"\"\n"
+        filecontent += "\n"
+        filecontent += "\t\tself.framework, self.wrapper = create_test_module()\n"
+        filecontent += "\t\tself.inputs = self.framework.inputs\n"
+        filecontent += "\n"
+        return filecontent
 
-        return file_content
+    def class_output(self) -> str:
+        i=0
+        outputs_text = []
+        for output in self.node_config.outputs:
+            if isinstance(output, ConfigOutput):
+                outputs_text.append(f"\t\t\tself.wrapper.get_output_value(\"{output.identifier}\").value,\n")
+
+
+        filecontent =  "\n\n"
+        filecontent += "\tdef outputs(self):\n"
+        filecontent += "\t\t\"\"\"Return the values set on the output of the host check logic node.\"\"\"\n"
+        filecontent += "\n"
+        filecontent += "\n"
+        filecontent += f"\t\treturn ( \n {"".join(outputs_text)}\t\t)\n"
+        filecontent += "\n"
+        return filecontent
+
+
+
