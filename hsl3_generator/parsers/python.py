@@ -27,6 +27,9 @@ class PythonfileParser:
         python_content += f'# Description: \r\n'
         python_content += f'# INFO: \r\n'
         python_content += header_field("DISCLAIMER", metadata.get("HSL3_DISCLAIMER") or "") + '\r\n'
+
+        load_store = "\n".join([f"store{store.index} = store['{store.identifier}'].value" for store in config.stores])
+        changed_inputs = "\n".join([f"        if inputs.changed('{input.identifier}'):  \n            pass" for input in config.inputs])
         
         nl = '\n'
         nt = '\t\t\t'
@@ -39,7 +42,7 @@ class LogicModule:
         self.input_values = []
         { 'self.stores = []' if len(config.stores) > 0 else '' }
         { 'self.timers = []' if len(config.timers) > 0 else '' }
-
+        
         self.output_values =  {{{ nl + nt + (',' + nl + nt).join([f"{output.index } : '{output.identifier}'" for output in config.outputs]) }}}
 
     def on_init(self, inputs, store):
@@ -50,6 +53,7 @@ class LogicModule:
             store: Hsl3Slots object containing the storage object for maintaining state (for this node unused)
         \"\"\"
 
+        {load_store}\n
         for key in inputs.keys():
             # .keys() returns both indexes and keynames
             if key in [{', '.join([f"'{input.identifier}'" for input in config.inputs])}]:
@@ -63,15 +67,10 @@ class LogicModule:
             inputs:  Hsl3Slots object containing input slot definition
         \"\"\"
 
-        if inputs.changed('IN01'):  
-            pass
+{changed_inputs}
 
     def on_timer(self, timer):
         \"\"\" Timers \"\"\"
-        pass
-
-    def get_input_value(self, input_index):
-        \"\"\" Actively retrieve an input value \"\"\"
         pass
 
 """

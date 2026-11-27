@@ -25,6 +25,7 @@ class TestfileParser:
         file_content = self._test_setup()
         file_content += self._test_module_create()
         file_content += self._test_class()
+        file_content += self._test_main()
 
         with open(os.path.join(test_folder, config_project.test_file), 'w', encoding='utf-8') as f:
             f.write(file_content)
@@ -34,14 +35,13 @@ class TestfileParser:
         file_content += "\n"
         file_content += "import os\n"
         file_content += "import sys\n"
+        file_content += "import subprocess\n"
         file_content += "import threading\n"
         file_content += "import unittest\n"
         file_content += "\n"
         file_content += "from pathlib import Path\n"
         file_content += "from dotenv import load_dotenv\n"
         file_content += "from typing import Any, cast\n"
-        file_content += "\n"
-        file_content += "from hsl3.hsl3_generator.configs.dcls_project import ConfigProject\n"
         file_content += "\n"
         file_content += "ROOT_DIR = Path(__file__).resolve().parents[1]\n"
         file_content += f"SRC_DIR = ROOT_DIR / \"src\" / \"hsl3_{self.project_config.technical_name}\"\n"
@@ -55,6 +55,7 @@ class TestfileParser:
         file_content += "from hsl3.hsl3 import Hsl3Framework\n"
         file_content += "from hsl3.hsl3_wrapper import Hsl3WrapperModule\n"
         file_content += f"from hsl3_{self.project_config.technical_name}.{self.project_config.python_file.replace('.py', '')} import LogicModule\n"
+        file_content += "from hsl3.hsl3_generator.configs.dcls_project import ConfigProject\n"
         file_content += "\n"
         file_content += f"MODULE = \"hsl3_{self.project_config.technical_name}.{self.project_config.python_file.replace('.py', '')}\"\n"
         file_content += "\n"
@@ -63,7 +64,7 @@ class TestfileParser:
 
         return file_content
 
-   
+
     def _test_module_create(self) -> str:
         framework_name = self.project_config.id + "_" + self.project_config.technical_name
 
@@ -81,7 +82,7 @@ class TestfileParser:
         file_content += "\n"
         file_content += "\tconfig_file = SRC_DIR / project.config_file_name\n"
         file_content += "\n"
-        file_content += "\twrapper = Hsl3WrapperModule(str(config_file), cast(Any, logic_module))\n"
+        file_content += "\twrapper = Hsl3WrapperModule(str(config_file), cast(Any, logic_module), debug=True)\n"
         file_content += "\tframework.config = wrapper.config\n"
         file_content += "\treturn framework, wrapper\n"        
         return file_content
@@ -136,9 +137,16 @@ class TestfileParser:
         filecontent += "\t\t\"\"\"Return the values set on the output of the host check logic node.\"\"\"\n"
         filecontent += "\n"
         filecontent += "\n"
-        filecontent += f"\t\treturn ( \n {"".join(outputs_text)}\t\t)\n"
+        filecontent += f"\t\treturn ( \n {''.join(outputs_text)}\t\t)\n"
         filecontent += "\n"
         return filecontent
-
-
-
+    
+    def _test_main(self) -> str:
+        filecontent = "\n\n\n"
+        filecontent += "if __name__ == \"__main__\":\n"
+        filecontent += "\tsubprocess.run([\"cmd\", \"/c\", \"cls\"], check=False) if os.name == 'nt' else subprocess.run([\"clear\"], check=False)\n"
+        filecontent += "\tprint('\\n')\n"
+        filecontent += "\tprint(f'Starting Testrun for LG WebOS Remote')\n"
+        filecontent += "\tprint(f'=========================')\n"
+        filecontent += "\tunittest.main(exit=False)\n"
+        return filecontent

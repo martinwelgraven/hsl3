@@ -8,6 +8,9 @@ from .hsl3_slots import Hsl3Slots
 from .hsl3_generator.configs.dcls_module import ConfigModule
 import threading
 import logging
+import json
+
+STORE_VALUES_FILE = "logic-node-stores.json"
 
 class Hsl3Framework:
     """ 
@@ -23,6 +26,7 @@ class Hsl3Framework:
         self.stores: Hsl3Slots
         self.outputs: Hsl3Slots
         self.timers: Hsl3Slots
+        self.testid = ''
 
         self.config: Union[ConfigModule, None] = None
 
@@ -117,11 +121,93 @@ class Hsl3Framework:
          - If the method is not called from the thread of the context, an exception of type Hsl3ContextError is triggered.
          - If, for the value parameter, None or a "string" type value is transferred, an exception of the ValueError type is triggered.
         """
-        if isinstance(value, (bytes, bytearray)):
-            display = value.decode("iso-8859-15")
-        else:
-            display = value
-        # print(f"Store set: {index_or_key} = {display}")
+        if not isinstance(value, (float, int, bytes)):
+            raise ValueError("Store values must be float, int or bytes.")
+        store_key = index_or_key.upper() if isinstance(index_or_key, str) else index_or_key
+        if store_key not in self.stores.keys():
+            raise ValueError(f"Store index or key '{index_or_key}' does not exist.")
+        try:
+            store = self.stores.get(store_key)
+        except KeyError as exc:
+            raise ValueError(f"Store index or key '{index_or_key}' does not exist.") from exc
+        store.value = value
+        store._changed = False
+        self.save_store_values()
+
+    def save_store_values(self):
+        """Persist the current store values to ``logic-node-stores.json`` in the working directory.
+
+        This file-backed persistence supports the local framework/test runtime;
+        HomeServer HSL stores are marked remanent by the module generator.
+        """
+        store_keys = list(self.stores.keys())
+        named_keys_by_slot = {
+            id(self.stores.get(key)): key
+            for key in store_keys
+            if isinstance(key, str)
+        }
+        stores_list = []
+        for index in sorted(key for key in store_keys if isinstance(key, int)):
+            store = self.stores.get(index)
+            value = store.value
+            if isinstance(value, (bytes, bytearray)):
+                value = bytes(value).decode("ascii")
+            elif isinstance(value, (int, float)):
+                value = str(value)
+            else:
+                raise ValueError(f"Unsupported store value type for index {index}: {type(value).__name__}.")
+            stores_list.append({
+                "key": named_keys_by_slot.get(id(store), index),
+                "value": value,
+            })
+
+        with open(STORE_VALUES_FILE, "w", encoding="utf-8") as outfile:
+            json.dump(stores_list, outfile, indent=4)
+
+    def load_store_values(self):
+        """Restore saved store values from ``logic-node-stores.json`` before node initialization.
+
+        String stores are restored as ASCII bytes, while numeric stores are
+        reconstructed using the saved value and configured slot type.
+        """
+        try:
+            with open(STORE_VALUES_FILE, "r", encoding="utf-8") as infile:
+                if infile.read().strip() == "":
+                    return
+                infile.seek(0)
+                stores_list = json.load(infile)
+        except FileNotFoundError:
+            return
+
+        if not isinstance(stores_list, list):
+            raise ValueError("Store values file must contain a JSON list.")
+
+        for item in stores_list:
+            if not isinstance(item, dict) or "key" not in item or "value" not in item:
+                raise ValueError("Each saved store entry must contain 'key' and 'value'.")
+
+            key = item["key"]
+            if not isinstance(key, (str, int)) or isinstance(key, bool):
+                raise ValueError(f"Invalid store key in {STORE_VALUES_FILE}: {key!r}.")
+            try:
+                store = self.stores.get(key)
+            except KeyError:
+                print(f"Store key '{key}' from saved values file not found in current config, skipping.")
+                continue
+
+            value = item["value"]
+            if not isinstance(value, str):
+                raise ValueError(f"Saved value for store '{key}' must be text.")
+            current_value = store.value
+            if isinstance(current_value, (bytes, bytearray)):
+                restored_value = value.encode("ascii")
+            elif isinstance(current_value, int) and "." not in value and "e" not in value.lower():
+                restored_value = int(value)
+            else:
+                restored_value = float(value)
+
+            store.value = restored_value
+            store._changed = False
 
 
     def set_timer(self, index_or_key: Union[str, int], seconds: Union[int, None]):

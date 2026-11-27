@@ -31,6 +31,7 @@ def setup():
     parser = argparse.ArgumentParser(description=f'Generator (v{__version__}) for the generation of HSL3 logic blocks.')
     
     parser.add_argument('-n', '--new', action='store_true', help='Triggers a series of questions to create a new project')
+    parser.add_argument('-s', '--script', action='store_true', help='Rebuild the base python file')
     parser.add_argument('-b', '--build', action='store_true', help='Triggers a series of questions to build the project to a HSL file and generate the documentation')
     parser.add_argument('-d', '--debug', action='store_true', help='Enables debug output')
     parser.add_argument('-t', '--test', action='store_true', help='Creates the test file for the project')
@@ -41,6 +42,8 @@ def setup():
 
     if args.new == True:
         return 'new'
+    elif args.script == True:
+        return 'script'
     elif args.build == True:
         return 'build'
     elif args.test == True:

@@ -9,3 +9,11 @@ in newly generated Python files; existing files are not updated automatically.
 Use `\n` inside double-quoted values for multiple lines. If `.env` is absent,
 the generator warns and leaves the fields blank. The generator requires
 `python-dotenv` to read this file.
+
+## Store persistence
+
+The local Python framework persists configured stores to `logic-node-stores.json` in the
+current working directory. `Hsl3WrapperModule` restores those values before
+calling the logic node's `on_init`; `Hsl3Framework.set_store` writes the updated
+values back to that file. Generated HSL store records are marked remanent for
+the HomeServer runtime.

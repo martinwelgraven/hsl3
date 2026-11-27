@@ -41,6 +41,9 @@ class ProjectParser:
         if action == 'new':
             self._new()
             prGreen("Project creation completed successfully...")
+        if action == 'script':
+            self.write_initial_python()
+            prGreen("Script rebuild completed successfully...")
         if action == 'test':
             self._write_tests(False)
             prGreen("Test file creation completed successfully...")

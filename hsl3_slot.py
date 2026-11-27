@@ -29,7 +29,9 @@ class Hsl3Slot:
         self._changed = False
         return self._value
 
+    # Always mark as changed when setting a new value so on_calc will detect that the input was given
+    # An eventual send by change mechanism needs to be implemented by the logic node if required
     @value.setter
     def value(self, new_value):
-        self._changed = True
+        self._changed = True        
         self._value = new_value
