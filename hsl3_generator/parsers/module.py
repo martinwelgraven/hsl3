@@ -383,7 +383,7 @@ class ModuleParser:
     
     def _set_module_timer_names(self):
         for timer in self._node_config.timers:
-            timer_name = timer.identifier
+            timer_name = f"'{timer.identifier}'"
             timer_definition = f'5012'                          # record type
             timer_definition += f'|0'                           # End after execution
             timer_definition += f'|\"\"'                        # Condition
