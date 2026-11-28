@@ -115,7 +115,7 @@ class ConfigProject:
         self.id = id
         self.category = category
         self.context = context
-        self.title = self.id + ' - ' + self.name.replace('_', ' ').title()
+        self.title = str(self.id) + ' - ' + self.name.replace('_', ' ').title()
         self.has_stores = has_stores
         self.has_timers = has_timers
         self.has_translations = has_translations
