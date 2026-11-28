@@ -81,7 +81,7 @@ class ConfigProject:
         if not self.path_exists:
             sys.exit(prRed('Source path \'' + self.source_path + '\' does not exist and could not be created.'))
 
-        self.name = paths[len(paths)-1][5:]
+        self.name = paths[len(paths)-1][5:].replace('-', '_').title()
         self.technical_name = paths[len(paths)-1][5:].replace('-','_').lower()
 
         self.source_path = os.path.join(self.root, 'src', 'hsl3_'+ self.technical_name)
@@ -115,7 +115,7 @@ class ConfigProject:
         self.id = id
         self.category = category
         self.context = context
-        self.title = self.id + ' - ' + self.name.replace('-', ' ').title()
+        self.title = self.id + ' - ' + self.name.replace('_', ' ').title()
         self.has_stores = has_stores
         self.has_timers = has_timers
         self.has_translations = has_translations

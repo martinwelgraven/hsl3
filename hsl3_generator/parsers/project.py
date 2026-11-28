@@ -65,9 +65,9 @@ class ProjectParser:
 
 
     def _versioning(self):
-        user_input = input(f"Do you want to update a version? (1 = major, 2 = minor or 3 = patch): ")
-        while user_input not in ['1', '2', '3']:
-            user_input = input("Invalid input. Please enter '1', '2' or '3': ")
+        user_input = input(f"Do you want to update a version? (0= no update, 1 = major, 2 = minor or 3 = patch): ")
+        while user_input not in ['0', '1', '2', '3']:
+            user_input = input("Invalid input. Please enter '0', '1', '2' or '3': ")
         new_version = self.node_config.version.split('.')
         if user_input == '1':
             new_version[0] = str(int(new_version[0]) + 1)
