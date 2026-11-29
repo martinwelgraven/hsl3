@@ -220,5 +220,8 @@ __marimo__/
 .streamlit/secrets.toml
 
 # other
-.DS_Store
+
 Thumbs.db
+.DS_Store
+hsl3_generator/.DS_Store
+.gitignore

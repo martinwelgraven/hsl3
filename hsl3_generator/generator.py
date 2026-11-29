@@ -12,7 +12,7 @@ try:
     import yaml
     import dotenv
 except ImportError as e:
-    sys.exit("\033[91m{}\033[00m".format("\nPlease add PyYAML 'uv add --dev pyyaml' and python-dotenv 'uv add --dev python-dotenv   '\n"))
+    sys.exit("\033[91m{}\033[00m".format("\nPlease add PyYAML 'uv add --dev pyyaml' and dotenv 'uv add --dev python-dotenv   '\n"))
 
 
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
