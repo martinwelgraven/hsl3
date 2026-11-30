@@ -10,6 +10,11 @@ Use `\n` inside double-quoted values for multiple lines. If `.env` is absent,
 the generator warns and leaves the fields blank. The generator requires
 `python-dotenv` to read this file.
 
+Generated Python scaffolding includes input handlers and an output identifier
+list based on the configuration, along with debug and output helpers. It is
+starter code and does not implement node-specific behavior. String values in
+the helpers use ISO-8859-1 encoding.
+
 ## Store persistence
 
 The local Python framework persists configured stores to `logic-node-stores.json` in the

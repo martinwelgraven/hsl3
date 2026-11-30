@@ -171,6 +171,9 @@ class ProjectParser:
         else:
             self.node_config = get_base_node_config(self.project_config)
 
+        file_type = self.set_configuration_type()
+        self.project_config.config_type = Type.YAML if file_type == '1' else Type.JSON
+
         self.request_input()
         self.project_config.finalize_setup(
             id=self.node_config.id, 
@@ -213,22 +216,23 @@ class ProjectParser:
         self._node_timers()
         self._node_translations()
 
-    
-    def write_initial_configuration(self):
+
+    def set_configuration_type(self):
         file_type = input(f"Would you like to use YAML or JSON configuration file? (1: YAML or 2: JSON) [1]: ") or '1'
         while file_type not in ['1', '2']:
             file_type = input("Invalid input. Please enter '1' or '2': ")
 
+        return file_type
+    
+    def write_initial_configuration(self):
         user_input = input(f"The configuration file will now be written. Want to continue? (Y/N): ")
         while user_input.lower() not in ['y', 'n']:
             user_input = input("Invalid input. Please enter 'Y' or 'N': ")
 
         if user_input.lower() == 'y':
-            if file_type =='1':
-                self.project_config.config_type = Type.YAML
+            if self.project_config.config_type == Type.YAML:
                 YAMLfileParser().write_yaml(self.project_config.config_file_path, self.node_config)
-            elif file_type == '2':
-                self.project_config.config_type = Type.JSON
+            elif self.project_config.config_type == Type.JSON:
                 JSONfileParser().write_json(self.project_config.config_file_path, self.node_config)
         else:
             sys.exit(prYellow("Configuration file creation aborted."))

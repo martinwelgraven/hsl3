@@ -28,22 +28,47 @@ class PythonfileParser:
         python_content += f'# INFO: \r\n'
         python_content += header_field("DISCLAIMER", metadata.get("HSL3_DISCLAIMER") or "") + '\r\n'
 
-        load_store = "\n".join([f"store{store.index} = store['{store.identifier}'].value" for store in config.stores])
-        changed_inputs = "\n".join([f"        if inputs.changed('{input.identifier}'):  \n            pass" for input in config.inputs])
-        
-        nl = '\n'
-        nt = '\t\t\t'
+        load_store = "".join(
+            f"        store{store.index} = store.get({store.identifier or store.index!r}).value\n"
+            for store in config.stores
+        )
+        input_keys = [input.identifier or input.index for input in config.inputs]
+        set_logging = '\n'.join([
+            f'if(value == 1):',
+            f'                self.do_debug = True',
+            f'                self.logger = self.fw.get_logger(level=logging.ERROR)',
+            f'                #TODO: update logger to imported files if needed.',
+            f'            else:',
+            f'                self.do_debug = False',
+            f'                self.logger = self.fw.get_logger(level=logging.INFO)'
+        ])
+
+        handlers = "\n".join(
+            f"        if index_or_key == {key!r}:\n"
+            f"            { set_logging if key == 'ENABLE_LOGGING' else 'pass'}"
+            for key in input_keys
+        ) or "        pass"
+        outputs = "".join(
+            f"            {output.identifier or output.index!r},\n"
+            for output in config.outputs
+        )
+
         python_content += f"""
+import logging
+
+
 class LogicModule:
 
     def __init__(self, hsl3):
         self.fw = hsl3
+        self.do_debug = False
         self.debug = self.fw.create_debug_section()
+        self.logger = self.fw.get_logger(level=logging.ERROR)
         self.input_values = []
-        { 'self.stores = []' if len(config.stores) > 0 else '' }
-        { 'self.timers = []' if len(config.timers) > 0 else '' }
-        
-        self.output_values =  {{{ nl + nt + (',' + nl + nt).join([f"{output.index } : '{output.identifier}'" for output in config.outputs]) }}}
+        {'self.stores = []' if config.stores else ''}
+        {'self.timers = []' if config.timers else ''}
+        self.output_values = [
+{outputs}        ]
 
     def on_init(self, inputs, store):
         \"\"\"
@@ -53,10 +78,10 @@ class LogicModule:
             store: Hsl3Slots object containing the storage object for maintaining state (for this node unused)
         \"\"\"
 
-        {load_store}\n
+{load_store}
         for key in inputs.keys():
             # .keys() returns both indexes and keynames
-            if key in [{', '.join([f"'{input.identifier}'" for input in config.inputs])}]:
+            if key in {input_keys!r}:
                 pass
 
     def on_calc(self, inputs):
@@ -67,11 +92,33 @@ class LogicModule:
             inputs:  Hsl3Slots object containing input slot definition
         \"\"\"
 
-{changed_inputs}
+        for key in {input_keys!r}:
+            if inputs.changed(key):
+                self.process_input(key, inputs.get(key).value)
 
     def on_timer(self, timer):
         \"\"\" Timers \"\"\"
         pass
+
+    def process_input(self, index_or_key, value):
+        \"\"\"Process an input value for the given index or key.\"\"\"
+        if self.do_debug:
+            self.debug.set(index_or_key, value)
+
+        if isinstance(value, bytes):
+            value = value.decode('iso-8859-1')
+
+{handlers}
+
+    def set_output(self, index_or_key, value):
+        \"\"\"Set an output value for the given index or key.\"\"\"
+        if self.do_debug:
+            self.debug.set(index_or_key, value)
+
+        if isinstance(value, str):
+            value = value.encode('iso-8859-1')
+
+        self.fw.set_output(index_or_key, value)
 
 """
 

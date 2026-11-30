@@ -54,7 +54,8 @@ def setup():
         return 'tojson'
     else:
         # Will never be reached error handling takes part in the parser above
-        exit("\033[91m{}\033[00m".format("\nNo valid action provided. Please use '-n/--new' to create a new project or '-b/--build' to build the project."))
+        parser.print_help()
+        exit("No valid action provided.")
 
 def main():
     global debug_mode

@@ -17,7 +17,7 @@ class TestfileParser:
             sys.exit('\033[91m{}\033[00m'.format(f"Test folder does not exist: {test_folder}"))
 
         if os.path.exists(os.path.join(test_folder, config_project.test_file)):
-            user_input = input(f"Test file for {config_node.title} already exists. Do you want to overwrite it? (y/n): ")
+            user_input = input(f"Test file for {config_node.title} already exists. Do you want to overwrite it? (Y/N): ")
             if user_input.lower() != 'y':
                 print("Aborting test file creation.")
                 return

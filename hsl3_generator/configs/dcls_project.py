@@ -22,7 +22,7 @@ class ConfigProject:
     name: str = ''
     technical_name: str = ''
     title: str = ''
-    category: str = 'IOT Device Data'
+    category: str = 'IOT Devices'
     context: str = ''
 
     has_timers: bool = False
@@ -58,11 +58,22 @@ class ConfigProject:
     def config_file_path(self) -> str:
         if self._config_file:
             return os.path.join(self.source_path, self._config_file)
+
+        if self.config_type == Type.YAML:
+            return os.path.join(self.source_path, self._yaml_file)
+        if self.config_type == Type.JSON:
+            return os.path.join(self.source_path, self._json_file)
         
         return ''
 
     @property
     def config_file_name(self) -> str:
+        if self.config_type == Type.YAML:
+            return self._yaml_file
+        
+        if self.config_type == Type.JSON:
+            return self._json_file
+        
         return self._config_file
 
 
@@ -95,13 +106,7 @@ class ConfigProject:
         json_exists = os.path.exists(os.path.join(self.source_path, self._json_file))
         yaml_exists = os.path.exists(os.path.join(self.source_path, self._yaml_file))
 
-        if json_exists:
-            self._config_file = self._json_file
-            self.config_type = Type.JSON
-        
-        if yaml_exists:
-            self._config_file = self._yaml_file
-            self.config_type = Type.YAML
+        self.config_type = Type.YAML if yaml_exists else Type.JSON
 
         if json_exists and yaml_exists:
             prYellow('Both JSON and YAML configuration files exist.')
