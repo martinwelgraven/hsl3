@@ -73,7 +73,7 @@ class Hsl3Framework:
          - If no method is transferred for the callback parameter, an exception of the ValueError type is triggered.
          - If no tuple is transferred for the params parameter, an exception of the ValueError type is triggered.
         """
-        print(f"Running in context: {callback.__name__} with params: {params}")
+        print(f"\nRunning in context: {callback.__name__} with params: {params}")
         callback(*params)
     
     def set_output(self, index_or_key: Union[str, int], value: Union[float, int, bytes]):

@@ -20,6 +20,7 @@ class Hsl3DebugSection:
          - value - Field value.
         """
         self._fields[name]=value
+        print(f"Set field - Name: {name}, Value: {value}")
 
     def inc(self, name, value=1):
         """

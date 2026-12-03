@@ -228,7 +228,7 @@ class HTMLfileParser(HTMLParser):
         html_content += f"\t\t\t\t\t\t\t\t<td class=\"io-nr output center\">{output.index}</td>\n"
         html_content += f"\t\t\t\t\t\t\t\t<td class=\"io-name\">{output.label}</td>\n"
         html_content += f"\t\t\t\t\t\t\t\t\t<td class=\"io-init string center\">{output.init_value}</td>\n"
-        html_content += f"\t\t\t\t\t\t\t\t<td class=\"o-sbc center\">{output.sbc}</td>\n"
+        html_content += f"\t\t\t\t\t\t\t\t<td class=\"o-sbc center\">{'s' if output.sbc else 'sbc'}</td>\n"
         html_content += "\t\t\t\t\t\t\t\t<td class=\"io-descr\">\n"
         html_content += f"\t\t\t\t\t\t\t\t\t<div class=\"descr\">{output.description}</div>\n"
         html_content += "\t\t\t\t\t\t\t\t</td>\n"
