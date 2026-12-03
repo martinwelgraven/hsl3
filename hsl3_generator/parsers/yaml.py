@@ -1,4 +1,3 @@
-import os
 from datetime import date
 from typing import Optional
 from enum import Enum
@@ -138,6 +137,7 @@ class YAMLfileParser:
                 allow_unicode=True,
                 default_flow_style=False,
                 width=float('inf'),  # Disable line wrapping - keep lines as long as needed
+                encoding='utf-8'
             )
 
     def open_yaml(self, file_name: str) -> dict:
