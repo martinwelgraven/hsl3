@@ -308,7 +308,8 @@ class ProjectParser:
         if os.path.exists(os.path.join(self.project_config.source_path, self.project_config._yaml_file)) or \
                 not os.path.exists(os.path.join(self.project_config.source_path, self.project_config._json_file)):
             sys.exit(prRed("If you want to convert to YAML, the JSON file must be present and the YAML needs to be absent."))
-              
+
+        self.project_config.config_type = Type.YAML
         YAMLfileParser().write_yaml(self.project_config.config_file_path, self.node_config)
 
     def _tojson(self):
@@ -316,7 +317,6 @@ class ProjectParser:
                 os.path.exists(os.path.join(self.project_config.source_path, self.project_config._json_file)):
             sys.exit(prRed("If you want to convert to JSON, the YAML file must be present and the JSON needs to be absent."))
         
-        self.project_config._json_file = self.project_config._yaml_file.replace('.yaml', '.json')
         self.project_config.config_type = Type.JSON
         JSONfileParser().write_json(self.project_config.config_file_path, self.node_config)
 
