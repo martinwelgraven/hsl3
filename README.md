@@ -137,7 +137,7 @@ module:
   translations: []
 ```
 
-YAML can keep multiline `description`, `warning`, and `note` values readable using YAML block scalars. The YAML parser converts newlines to `<br>` for HTML output and restores them when reading release notes.
+YAML block scalars keep multiline `description`, `warning`, and `note` values readable. In the generated HTML, consecutive newlines in the module description become `<br>` tags, while single newlines remain normal HTML whitespace. Explicit HTML tags remain available for other formatting.
 
 The build workflow can update semantic versions interactively:
 

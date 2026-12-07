@@ -95,10 +95,10 @@ class ProjectParser:
             if self.project_config.config_type == Type.YAML:
                 previous_note = YAMLfileParser().read_note(self.project_config)
                 note = previous_note + '\n' + note_add
-                self.node_config.note = note.replace('\r\n', '\n').replace('\r', '\n').replace('\n', '<br>')
+                self.node_config.note = note.replace('\r\n', '\n').replace('\r', '\n').replace('\n', '<br>')+ '<br>'
             else:
                 note = self.node_config.note + '\n' + note_add
-                self.node_config.note = note.replace('\r\n', '\n').replace('\r', '\n').replace('\n', '<br>')
+                self.node_config.note = note.replace('\r\n', '\n').replace('\r', '\n').replace('\n', '<br>')+ '<br>'
 
         if self.project_config.config_type == Type.JSON:
             JSONfileParser().update_version(

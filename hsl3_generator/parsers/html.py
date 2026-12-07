@@ -1,4 +1,5 @@
 import os
+import re
 
 from hsl3.hsl3_generator.configs.dcls_module import ConfigModule
 from hsl3.hsl3_generator.configs.dcls_project import ConfigProject
@@ -128,34 +129,52 @@ class HTMLfileParser(HTMLParser):
         return html_content
     
     def _description(self):
+        description = self.node_config.description.replace('\r\n', '\n').replace('\r', '\n')
+        description = re.sub(
+            r'\n(?:[ \t]*\n)+',
+            lambda match: '<br>' * match.group().count('\n'),
+            description,
+        )
         html_content = "\t\t\t\t\t<h2 class=\"t-line\">\n"
         html_content += "\t\t\t\t\t\t<a id=\"auto_index_anchor_1_\"></a>\n"
         html_content += "\t\t\t\t\t\t<span class=\"t-chapter\">1.</span>\n"
         html_content += "\t\t\t\t\t\t<span class=\"t-text\">Description</span>\n"
         html_content += "\t\t\t\t\t</h2>\n"
-        html_content += f"\t\t\t\t\t<div class=\"descr\">{self.node_config.description}</div>\n"
+        html_content += f"\t\t\t\t\t<div class=\"descr\">{description}</div>\n"
 
         return html_content
 
     def _warning(self):
+        warning = self.node_config.warning.replace('\r\n', '\n').replace('\r', '\n')
+        warning = re.sub(
+            r'\n(?:[ \t]*\n)+',
+            lambda match: '<br>' * match.group().count('\n'),
+            warning,
+        )
         html_content = "\t\t\t\t\t<div class=\"alert-box ibox-warning\">\n"
         html_content += "\t\t\t\t\t\t<div class=\"box-title\">Warning</div>\n"
         html_content += "\t\t\t\t\t\t<div class=\"box-text\">\n"
-        html_content += f"\t\t\t\t\t\t\t<div class=\"descr\">{self.node_config.warning}</div>\n"
+        html_content += f"\t\t\t\t\t\t\t<div class=\"descr\">{warning}</div>\n"
         html_content += "\t\t\t\t\t\t</div>\n"
         html_content += "\t\t\t\t\t</div>\n"
 
-        return html_content if self.node_config.warning != None else ""
+        return html_content if self.node_config.warning != "" else ""
 
     def _note(self):
+        note = self.node_config.note.replace('\r\n', '\n').replace('\r', '\n')
+        note = re.sub(
+            r'\n(?:[ \t]*\n)+',
+            lambda match: '<br>' * match.group().count('\n'),
+            note,
+        )
         html_content = "\t\t\t\t\t<div class=\"alert-box ibox-hint\">\n"
         html_content += "\t\t\t\t\t\t<div class=\"box-title\">Note</div>\n"
         html_content += "\t\t\t\t\t\t<div class=\"box-text\">\n"
-        html_content += f"\t\t\t\t\t\t\t<div class=\"descr\">{self.node_config.note}</div>\n"
+        html_content += f"\t\t\t\t\t\t\t<div class=\"descr\">{note}</div>\n"
         html_content += "\t\t\t\t\t\t</div>\n"
         html_content += "\t\t\t\t\t</div>\n"
 
-        return html_content if self.node_config.note != None else ""
+        return html_content if self.node_config.note != "" else ""
     
     def _inputs(self):
         inputs_html = ""
