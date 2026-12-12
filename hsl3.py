@@ -73,7 +73,7 @@ class Hsl3Framework:
          - If no method is transferred for the callback parameter, an exception of the ValueError type is triggered.
          - If no tuple is transferred for the params parameter, an exception of the ValueError type is triggered.
         """
-        print(f"\nRunning in context: {callback.__name__} with params: {params}")
+        
         callback(*params)
     
     def set_output(self, index_or_key: Union[str, int], value: Union[float, int, bytes]):
@@ -273,7 +273,7 @@ class Hsl3Framework:
         else:
             raise ValueError(f"Timer with index or key '{index_or_key}' does not exist.")
 
-    def get_logger(self, host="127.0.0.1", port=65002, console=False, level=logging.INFO):
+    def get_logger(self, host="127.0.0.1", port=65002, console=False, level=logging.ERROR):
         """Generates a logger with which log messages can be sent via Syslog. The HS-specific Syslog server can be reached at the address 127.0.0.1:65002.
         
         Parameters:
